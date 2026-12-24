@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Limen Movet",
+        "data": {
+          "host": "Host / IP address",
+          "token": "Device Bearer token",
+          "port": "Port"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Discovered Limen Movet",
+        "description": "Enter the device Bearer token to add {name} to Home Assistant.",
+        "data": {
+          "token": "Device Bearer token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not authenticate or reach Movet at the specified address."
+    },
+    "abort": {
+      "already_configured": "This Movet gate controller is already configured."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+services:
+  movet-cloud:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      MOVET_TOKEN: "${MOVET_TOKEN:-change-me-in-production}"

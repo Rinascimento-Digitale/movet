@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limen Movet Cloud</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 1.5rem; background: #111317; color: #f3f4f6; }
+    main { max-width: 560px; margin: 0 auto; }
+    .card { background: #1c2028; border: 1px solid #2b313d; border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    button { border: 0; border-radius: 10px; padding: 0.85rem 1.2rem; font-weight: 600; cursor: pointer; }
+    .open { background: #10b981; color: #052e16; flex: 1; }
+    .close { background: #3b82f6; color: #eff6ff; flex: 1; }
+    .secondary { background: #2d3544; color: #f3f4f6; }
+    .badge { display: inline-block; font-size: 0.8rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: #2d3544; margin-left: 0.35rem; }
+    .fault { background: #ef4444; color: #fff; }
+    .warn { background: #f59e0b; color: #1c1917; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Limen Movet</h1>
+    <p>Open-source automatic gate &amp; garage door bridge</p>
+    <div id="devices">Loading gates...</div>
+  </main>
+  <script>
+    async function cmd(id, payload) {
+      await fetch(`/api/devices/${encodeURIComponent(id)}/command`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      await refresh();
+    }
+    async function refresh() {
+      const res = await fetch('/api/devices');
+      const list = await res.json();
+      const root = document.getElementById('devices');
+      if (!list.length) {
+        root.innerHTML = '<div class="card">No Movet gates connected yet.</div>';
+        return;
+      }
+      root.innerHTML = list.map(d => `
+        <div class="card">
+          <div>
+            <strong>${d.device_id}</strong>
+            <span class="badge ${d.fault ? 'fault' : ''}">${(d.position || 'unknown').toUpperCase()}</span>
+            ${d.open_too_long ? '<span class="badge warn">OPEN TOO LONG</span>' : ''}
+          </div>
+          <p>Endstops: Closed=${d.limit_closed ? 'ON' : 'OFF'} · Open=${d.limit_open ? 'ON' : 'OFF'} · Cycles: ${d.cycle_count}</p>
+          <div class="row">
+            <button class="open" onclick='cmd("${d.device_id}", {action:"open"})'>Open</button>
+            <button class="close" onclick='cmd("${d.device_id}", {action:"close"})'>Close</button>
+            <button class="secondary" onclick='cmd("${d.device_id}", {action:"pedestrian"})'>Pedestrian</button>
+            <button class="secondary" onclick='cmd("${d.device_id}", {action:"stop"})'>Stop</button>
+            ${d.fault ? `<button class="secondary" onclick='cmd("${d.device_id}", {action:"clear_fault"})'>Clear Fault</button>` : ''}
+          </div>
+        </div>`).join('');
+    }
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>
